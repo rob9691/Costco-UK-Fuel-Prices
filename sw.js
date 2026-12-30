@@ -1,2 +1,9 @@
-/* Costco UK Fuel Prices - Created and developed by Rob Moore. Copyright (c) 2026 Rob Moore. MIT Licence. */
-const CACHE='costco-app-shell-v1';const SHELL=['/','/static/manifest.webmanifest','/static/icon-192.png','/static/icon-512.png'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/')));return;}e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)))});
+/* Costco UK Fuel Prices, Rob Moore, MIT */
+const CACHE='costco-app-shell-v2';
+const SHELL=['./','./static/manifest.webmanifest','./static/icon-192.png','./static/icon-512.png'];
+self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)));self.skipWaiting();});
+self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
+if(url.pathname.endsWith('/fuel-data.json'))return;
+if(event.request.mode==='navigate'){event.respondWith(fetch(event.request).catch(()=>caches.match('./')));return;}
+event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request)));});

@@ -27,3 +27,10 @@ Live prices, routing and postcode lookup require an internet connection. The app
 
 ## Licence and attribution
 Licensed under the MIT Licence. See [LICENSE](LICENSE). Preserve the copyright and licence notices when redistributing the software. Third-party services and data retain their respective rights and attribution requirements.
+
+
+## GitHub Pages edition
+
+This edition runs the Playwright collector in GitHub Actions and publishes a static `fuel-data.json` snapshot to GitHub Pages. No personal computer or running Flask server is required. Scheduled runs are best-effort, not guaranteed to start at exact times. The **Check Published Data** button reloads the latest published snapshot; it does not trigger a scrape. The collector is unverified against live Costco pages on GitHub-hosted runners. See Actions logs for scraping errors.
+
+Creator: Rob Moore. Independent project, not affiliated with Costco.
