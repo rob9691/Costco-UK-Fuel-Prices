@@ -42,11 +42,6 @@ tbody td .lowest-price,tbody td a.lowest-road,tbody td a.lowest-road:visited,tbo
     <label for="filter" class="sr-only">Town or full postcode</label>
     <input id="filter" placeholder="Enter town or full postcode">
   </section>
-  <section class="control-tile" aria-label="Refresh fuel prices">
-    <h2>Refresh Data</h2>
-    <button id="refresh" type="button">Check Published Data</button>
-    <span id="count"></span>
-  </section>
   <section class="control-tile info-tile" aria-label="Dashboard information">
     <h2>Information</h2>
     <div id="nearestStatus" role="status" aria-live="polite">Waiting for Costco data...</div>
@@ -133,7 +128,7 @@ td.append(a);if(row.status!=='OK'){const small=document.createElement('small');s
 if(i===7&&v){const phone=String(v).trim();if(/^[+0-9 ()-]{7,25}$/.test(phone)){const a=document.createElement('a');a.href='tel:'+phone.replace(/[^+0-9]/g,'');a.textContent=phone;td.replaceChildren(a)}}
 if(i===3&&minRoad!==null){const road=roadDistances.get((row.postcode||'').replace(/\s/g,'').toUpperCase());
 if(Number.isFinite(road)&&Math.abs(road-minRoad)<0.000001){const badge=document.createElement('span');badge.className='lowest-price';badge.textContent=td.textContent;badge.title='Shortest available driving distance';td.replaceChildren(badge)}}
-if(i>=4&&i<=6){const n=fuelNumber(v),min=minimums[i-4];if(n!==null&&min!==null&&Math.abs(n-min)<0.000001){const badge=document.createElement('span');badge.className='lowest-price';badge.textContent=td.textContent;badge.title='Lowest available price for this fuel type';td.replaceChildren(badge)}}}tr.append(td)});el('rows').append(tr)}el('count').textContent=rows.length+' locations';el('stationCount').textContent='Fuel stations monitored: '+(data.rows||[]).length;const ok=(data.rows||[]).filter(r=>r.status==='OK').length;el('status').textContent='Update Status: '+(data.running?'Refreshing in progress':'Idle')+' | Locations checked successfully: '+ok+'/'+(data.rows||[]).length+' or '+((data.rows||[]).length?Math.round(ok/(data.rows||[]).length*100):0)+'%'+' | Last run: '+stamp(data.last_run)+' | Next Update: ';el('status').textContent=el('status').textContent.replaceAll(' | ','\n');
+if(i>=4&&i<=6){const n=fuelNumber(v),min=minimums[i-4];if(n!==null&&min!==null&&Math.abs(n-min)<0.000001){const badge=document.createElement('span');badge.className='lowest-price';badge.textContent=td.textContent;badge.title='Lowest available price for this fuel type';td.replaceChildren(badge)}}}tr.append(td)});el('rows').append(tr)}el('stationCount').textContent='Fuel stations monitored: '+(data.rows||[]).length;const ok=(data.rows||[]).filter(r=>r.status==='OK').length;el('status').textContent='Update Status: '+(data.running?'Refreshing in progress':'Idle')+' | Locations checked successfully: '+ok+'/'+(data.rows||[]).length+' or '+((data.rows||[]).length?Math.round(ok/(data.rows||[]).length*100):0)+'%'+' | Last run: '+stamp(data.last_run)+' | Next Update: ';el('status').textContent=el('status').textContent.replaceAll(' | ','\n');
 const counter=document.createElement('span');counter.id='nextRunCountdown';el('status').append(counter);updateCountdown()}
 let postcodeLookupPending=false, postcodeLastAttempt=0;
 async function retryMissingPostcodes(){
@@ -273,6 +268,5 @@ el('sortToggle').addEventListener('click',async()=>{
 });
 // The input is a distance-search origin, not a live warehouse filter.
 el('filter').addEventListener('input',()=>{});
-el('refresh').addEventListener('click',async()=>{const b=el('refresh');b.disabled=true;try{await poll()}catch(e){el('status').textContent='Refresh error: '+e.message}finally{b.disabled=false}});
 poll();setInterval(poll,5000);setInterval(updateCountdown,1000);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(console.warn);}</script></body></html>
