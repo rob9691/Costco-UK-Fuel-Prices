@@ -133,7 +133,7 @@ if(i>=4&&i<=6){const n=fuelNumber(v),min=minimums[i-4];if(n!==null&&min!==null&&
   updateLine.textContent='Update Status: '+(data.running?'Refreshing in progress':'Idle')+' || Last run: '+stamp(data.last_run)+' || Next Update: ';
   const counter=document.createElement('span');counter.id='nextRunCountdown';updateLine.append(counter);
   const successLine=document.createElement('div');successLine.textContent='Locations checked successfully: '+ok+'/'+(data.rows||[]).length+' or '+((data.rows||[]).length?Math.round(ok/(data.rows||[]).length*100):0)+'%';
-  statusNode.append(updateLine,successLine);updateCountdown()}
+  statusNode.append(successLine,updateLine);updateCountdown()}
 let postcodeLookupPending=false, postcodeLastAttempt=0;
 async function retryMissingPostcodes(){
  if(postcodeLookupPending||Date.now()-postcodeLastAttempt<30000)return;
