@@ -28,7 +28,7 @@ with server.lock:
     payload={'rows':list(server.records.values()),**server.state}
 # Static snapshots cannot reflect a running scraper; schedule is an estimate.
 payload['running']=False
-payload['next_run']=(datetime.now(timezone.utc)+timedelta(minutes=15)).isoformat()
+payload['next_run']=(datetime.now(timezone.utc)+timedelta(minutes=5)).isoformat()
 payload['publication_note']='Next update is estimated; GitHub schedules may be delayed.'
 (output/'fuel-data.json').write_text(json.dumps(payload,indent=2,ensure_ascii=False),encoding='utf-8')
 print('Published',len(payload['rows']),'stations; OK:',sum(r.get('status')=='OK' for r in payload['rows']))
