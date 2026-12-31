@@ -17,7 +17,7 @@ td a{color:#0645ad;font-weight:normal;text-decoration:underline}td a:visited{col
 @media(max-width:700px){body{font-size:11px}header{padding:12px}h1{font-size:19px}main{padding:6px}.controls{gap:6px}input,button{padding:6px}#status,#nearestStatus{font-size:10px}th,td{padding:4px 3px}thead th{height:64px;font-size:10px;line-height:14px}tbody tr,tbody td{height:27px}tbody td{font-size:10px}.table-container{height:calc(100dvh - 225px)}.hint{font-size:9px}}
 
 /* Three compact control tiles */
-.controls{display:grid;grid-template-columns:1fr 1.15fr .9fr 1.7fr;align-items:stretch;gap:10px;margin-bottom:10px;width:min(100%,1000px);max-width:100%}
+.controls{display:grid;grid-template-columns:1fr 1.15fr minmax(0,3fr);align-items:stretch;gap:10px;margin-bottom:10px;width:min(100%,1000px);max-width:100%}
 .control-tile{min-width:0;background:#fff;border:1px solid #dbe4ee;border-radius:10px;padding:10px;box-shadow:0 2px 8px #0000000d;display:flex;flex-direction:column;gap:9px;align-items:stretch}
 .control-tile h2{font-size:14px;color:#173650;margin:0 0 3px;font-weight:700}
 .control-tile button{min-height:36px}
@@ -128,8 +128,12 @@ td.append(a);if(row.status!=='OK'){const small=document.createElement('small');s
 if(i===7&&v){const phone=String(v).trim();if(/^[+0-9 ()-]{7,25}$/.test(phone)){const a=document.createElement('a');a.href='tel:'+phone.replace(/[^+0-9]/g,'');a.textContent=phone;td.replaceChildren(a)}}
 if(i===3&&minRoad!==null){const road=roadDistances.get((row.postcode||'').replace(/\s/g,'').toUpperCase());
 if(Number.isFinite(road)&&Math.abs(road-minRoad)<0.000001){const badge=document.createElement('span');badge.className='lowest-price';badge.textContent=td.textContent;badge.title='Shortest available driving distance';td.replaceChildren(badge)}}
-if(i>=4&&i<=6){const n=fuelNumber(v),min=minimums[i-4];if(n!==null&&min!==null&&Math.abs(n-min)<0.000001){const badge=document.createElement('span');badge.className='lowest-price';badge.textContent=td.textContent;badge.title='Lowest available price for this fuel type';td.replaceChildren(badge)}}}tr.append(td)});el('rows').append(tr)}el('stationCount').textContent='Fuel stations monitored: '+(data.rows||[]).length;const ok=(data.rows||[]).filter(r=>r.status==='OK').length;el('status').textContent='Update Status: '+(data.running?'Refreshing in progress':'Idle')+' | Locations checked successfully: '+ok+'/'+(data.rows||[]).length+' or '+((data.rows||[]).length?Math.round(ok/(data.rows||[]).length*100):0)+'%'+' | Last run: '+stamp(data.last_run)+' | Next Update: ';el('status').textContent=el('status').textContent.replaceAll(' | ','\n');
-const counter=document.createElement('span');counter.id='nextRunCountdown';el('status').append(counter);updateCountdown()}
+if(i>=4&&i<=6){const n=fuelNumber(v),min=minimums[i-4];if(n!==null&&min!==null&&Math.abs(n-min)<0.000001){const badge=document.createElement('span');badge.className='lowest-price';badge.textContent=td.textContent;badge.title='Lowest available price for this fuel type';td.replaceChildren(badge)}}}tr.append(td)});el('rows').append(tr)}el('stationCount').textContent='Fuel stations monitored: '+(data.rows||[]).length;const ok=(data.rows||[]).filter(r=>r.status==='OK').length;const statusNode=el('status');statusNode.replaceChildren();
+  const updateLine=document.createElement('div');
+  updateLine.textContent='Update Status: '+(data.running?'Refreshing in progress':'Idle')+' || Last run: '+stamp(data.last_run)+' || Next Update: ';
+  const counter=document.createElement('span');counter.id='nextRunCountdown';updateLine.append(counter);
+  const successLine=document.createElement('div');successLine.textContent='Locations checked successfully: '+ok+'/'+(data.rows||[]).length+' or '+((data.rows||[]).length?Math.round(ok/(data.rows||[]).length*100):0)+'%';
+  statusNode.append(updateLine,successLine);updateCountdown()}
 let postcodeLookupPending=false, postcodeLastAttempt=0;
 async function retryMissingPostcodes(){
  if(postcodeLookupPending||Date.now()-postcodeLastAttempt<30000)return;
